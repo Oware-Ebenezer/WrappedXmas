@@ -1,1 +1,27 @@
 @import "tailwindcss";
+
+@theme {
+  --font-festive: 'Festive', cursive;
+  --font-plus-jakarta-sans: 'Plus Jakarta Sans', sans-serif;
+
+  --animate-snowfall: snowfall 10s linear infinite;
+  --animate-wiggle: wiggle 3s ease-in-out infinite;
+
+  @keyframes snowfall {
+    to {
+      transform: translate(20px, 105vh);
+    }
+  }
+
+  @keyframes wiggle {
+    0%, 80%, 100% {
+      transform: rotate(0deg);
+    }
+    85%, 95% {
+      transform: rotate(-2deg);
+    }
+    90% {
+      transform: rotate(2deg);
+    }
+  }
+}
