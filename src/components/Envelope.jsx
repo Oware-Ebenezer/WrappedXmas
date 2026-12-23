@@ -1,9 +1,24 @@
 import { useState } from 'react'
-import { Heart } from 'lucide-react'
+import { Heart, Volume2, VolumeX } from 'lucide-react'
+import { Santa } from './Santa'
 import { WishCard } from './WishCard'
+import { playSanta, stopSanta } from '../utils/santaSound'
 
 export const Envelope = ({ wish }) => {
   const [isOpen, setIsOpen] = useState(false)
+  const [soundOn, setSoundOn] = useState(true)
+
+  // Browsers only allow sound after a tap, so we start it inside this click
+  const handleEnvelopeClick = () => {
+    if (!isOpen && soundOn) playSanta()
+    if (isOpen) stopSanta()
+    setIsOpen(!isOpen)
+  }
+
+  const handleSoundClick = () => {
+    if (soundOn) stopSanta()
+    setSoundOn(!soundOn)
+  }
 
   return (
     <div className="flex w-full flex-col items-center">
@@ -13,8 +28,22 @@ export const Envelope = ({ wish }) => {
       <p className="mt-2 text-center text-blue-200">
         {isOpen ? 'Tap the envelope to close it' : 'Tap the envelope to open it'}
       </p>
+      <button
+        type="button"
+        onClick={handleSoundClick}
+        className="mt-2 flex cursor-pointer items-center gap-2 rounded-lg p-3 text-sm text-blue-100 hover:text-white focus-visible:outline-4 focus-visible:outline-amber-300"
+      >
+        {soundOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
+        {soundOn ? 'Sound on' : 'Sound off'}
+      </button>
 
-      <div className={`relative isolate mt-10 w-full max-w-xs ${isOpen ? '' : 'animate-wiggle motion-reduce:animate-none'}`}>
+      <div
+        className={`relative isolate w-full max-w-xs transition-[margin] duration-1000 motion-reduce:transition-none ${
+          isOpen ? 'mt-28' : 'mt-6 animate-wiggle motion-reduce:animate-none'
+        }`}
+      >
+        <Santa isOpen={isOpen} />
+
         {/* The card: its row grows from 0fr (hidden) to 1fr (full height) */}
         <div
           inert={!isOpen}
@@ -32,7 +61,7 @@ export const Envelope = ({ wish }) => {
         {/* The envelope: back, flap, front and seal are stacked with z-index */}
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={handleEnvelopeClick}
           aria-expanded={isOpen}
           aria-label={isOpen ? 'Close the envelope' : 'Open the envelope'}
           className="relative block aspect-5/3 w-full cursor-pointer rounded-lg focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-amber-300"
